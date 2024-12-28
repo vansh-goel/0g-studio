@@ -66,7 +66,7 @@ export function AITokenGenerator({ imageUrl, onTokenCreated }: AITokenGeneratorP
             const fallbackMetadata: TokenMetadata = {
                 name: "AI Generated Meme Token",
                 symbol: "AIMEME",
-                description: "This token represents a unique AI-enhanced image created in 0G Image Studio.",
+                description: "This token represents a unique AI-enhanced image created in 0rbit.",
                 twitter: "https://twitter.com/aimemetoken",
                 telegram: "https://t.me/aimemetoken",
                 website: "https://aimeme.example.com"

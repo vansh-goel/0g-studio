@@ -50,7 +50,7 @@ contract ExperienceNFT is ERC721, Ownable {
     constructor(
         uint256[] memory xpThresholds,
         string[] memory metadataURIs
-    ) ERC721("0G Creator Avatar", "0GAVATAR") Ownable(msg.sender) {
+    ) ERC721("0rbit Creator Avatar", "0RBIT") Ownable(msg.sender) {
         require(
             xpThresholds.length > 0 &&
                 xpThresholds.length == metadataURIs.length,

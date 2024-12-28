@@ -44,7 +44,7 @@ export default function StudioPage() {
             <div className="w-8 h-8 rounded-full bg-[var(--foreground)] flex items-center justify-center">
               <span className="text-[var(--background)] font-bold text-sm">0G</span>
             </div>
-            <h1 className="text-xl font-semibold">0G Image Studio</h1>
+            <h1 className="text-xl font-semibold">0rbit</h1>
           </div>
           <div className="flex items-center gap-4">
             <nav className="hidden md:flex items-center gap-6">

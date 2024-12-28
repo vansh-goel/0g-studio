@@ -1,4 +1,4 @@
-# 🚀 0G Image Studio - Web3 Setup Guide
+# 🚀 0rbit - Web3 Setup Guide
 
 ## ✅ **Contracts Deployed Successfully!**
 
@@ -102,7 +102,7 @@ Use the `contracts/DeploymentGuide.md` to deploy the remaining contracts with Re
 
 ## 🎉 **You're Ready!**
 
-Your 0G Image Studio now has full Web3 integration! Users can:
+Your 0rbit now has full Web3 integration! Users can:
 - Edit images with AI
 - Trade meme tokens
 - Earn experience points

@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "0G Image Studio",
+  title: "0rbit",
   description:
     "Prototype of a decentralized image editing platform with 0G Compute, Storage, and INFT integrations.",
 };

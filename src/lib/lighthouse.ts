@@ -99,11 +99,11 @@ export class LighthouseStorage {
             name,
             description,
             image: imageUrl,
-            external_url: "https://0g-image-studio.com",
+            external_url: "https://0rbit.com",
             attributes: [
                 {
                     trait_type: "Created with",
-                    value: "0G Image Studio"
+                    value: "0rbit"
                 },
                 {
                     trait_type: "Storage",

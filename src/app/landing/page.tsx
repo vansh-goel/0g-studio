@@ -46,7 +46,7 @@ export default function LandingPage() {
                     <div className="w-8 h-8 rounded-full bg-[var(--foreground)] flex items-center justify-center">
                         <span className="text-[var(--background)] font-bold text-sm">0G</span>
                     </div>
-                    <h1 className="text-xl font-semibold">0G Image Studio</h1>
+                    <h1 className="text-xl font-semibold">0rbit</h1>
                 </div>
                 <ThemeToggle />
             </header>
@@ -158,7 +158,7 @@ export default function LandingPage() {
 
             {/* Footer */}
             <footer className="p-6 text-center text-sm text-[var(--muted-foreground)]">
-                <p>0G Image Studio - Decentralized Creative Platform</p>
+                <p>0rbit - Decentralized Creative Platform</p>
             </footer>
         </div>
     );
