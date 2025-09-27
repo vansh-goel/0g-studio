@@ -11,6 +11,11 @@ import {
 } from "@/lib/fileFormats";
 import { generateRawPreviewOnServer } from "./previewRaw";
 import { runImageEdit } from "./actions";
+import { WalletConnect } from "@/components/WalletConnect";
+import { TokenMinting } from "@/components/TokenMinting";
+import { ExperienceNFT } from "@/components/ExperienceNFT";
+import { SocialFeed } from "@/components/SocialFeed";
+
 const ThemeToggle = dynamic(
   () => import("@/components/theme-toggle").then((mod) => ({ default: mod.ThemeToggle })),
   {
@@ -468,6 +473,45 @@ export default function Home() {
                 </ul>
               </div>
             )}
+          </div>
+        </section>
+
+        {/* Web3 Integration Section */}
+        <section className="space-y-8">
+          <div className="text-center">
+            <h2 className="text-2xl font-semibold mb-2">Web3 Integration</h2>
+            <p className="text-muted-foreground">Connect your wallet and interact with the blockchain</p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            {/* Wallet Connection */}
+            <div className="space-y-4">
+              <h3 className="text-lg font-semibold">Wallet Connection</h3>
+              <WalletConnect />
+            </div>
+
+            {/* Experience NFT */}
+            <div className="space-y-4">
+              <h3 className="text-lg font-semibold">Experience NFT</h3>
+              <ExperienceNFT />
+            </div>
+          </div>
+
+          {/* Token Trading */}
+          <div className="space-y-4">
+            <h3 className="text-lg font-semibold">Trade Meme Token</h3>
+            <TokenMinting
+              imageUrl={editedImageBase64 ? `data:image/png;base64,${editedImageBase64}` : ''}
+              onTokenCreated={(tokenAddress) => {
+                console.log('Token created:', tokenAddress);
+              }}
+            />
+          </div>
+
+          {/* Social Feed */}
+          <div className="space-y-4">
+            <h3 className="text-lg font-semibold">Social Feed</h3>
+            <SocialFeed />
           </div>
         </section>
       </main>
