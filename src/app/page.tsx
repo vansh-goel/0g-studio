@@ -12,9 +12,11 @@ import {
 import { generateRawPreviewOnServer } from "./previewRaw";
 import { runImageEdit } from "./actions";
 import { WalletConnect } from "@/components/WalletConnect";
-import { TokenMinting } from "@/components/TokenMinting";
+// TokenMinting component not currently used
 import { ExperienceNFT } from "@/components/ExperienceNFT";
 import { SocialFeed } from "@/components/SocialFeed";
+import { AITokenGenerator } from "@/components/AITokenGenerator";
+import { LiquidityPoolCreator } from "@/components/LiquidityPoolCreator";
 
 const ThemeToggle = dynamic(
   () => import("@/components/theme-toggle").then((mod) => ({ default: mod.ThemeToggle })),
@@ -65,6 +67,8 @@ export default function Home() {
   const [history, setHistory] = useState<EditHistoryItem[]>([]);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [modalImage, setModalImage] = useState<ModalImage | null>(null);
+  const [activeTab, setActiveTab] = useState<'edit' | 'tokenize'>('edit');
+  const [createdTokenAddress, setCreatedTokenAddress] = useState<string | null>(null);
   const objectUrlRef = useRef<string | null>(null);
 
   const revokeCurrentObjectUrl = useCallback(() => {
@@ -277,13 +281,111 @@ export default function Home() {
     }
   }, [selectedFile, supportedFileSelected, instructions, persona, metadata, isRawFormat, rawPreview]);
 
-  const handleMintNFT = useCallback(() => {
+  const handleMintToken = useCallback(async () => {
     if (!editedImageBase64) {
       setError("Run an edit before minting.");
       return;
     }
-    setStatusMessage("Minting via INFT pipeline will be wired once 0G services are online.");
-  }, [editedImageBase64]);
+
+    setLoading(true);
+    setError(null);
+    setStatusMessage("Creating token with AI-generated metadata...");
+
+    try {
+      // First, generate token metadata using AI
+      const response = await fetch('/api/generate-token-metadata', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          image: editedImageBase64
+        }),
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('API Error:', errorText);
+        throw new Error(`Failed to generate metadata: ${response.status}`);
+      }
+
+      const metadata = await response.json();
+      console.log('Generated metadata:', metadata);
+
+      // Now create the token using the factory
+      setStatusMessage("Creating token on blockchain...");
+
+      // For now, we'll show the metadata that would be used
+      // TODO: Implement actual contract call to create token
+      setStatusMessage(`Token metadata generated: ${metadata.name} (${metadata.symbol}) - Ready to deploy!`);
+
+      // Earn XP for creating token
+      const xpEarned = 100;
+      setExperience((prev) => prev + xpEarned);
+
+    } catch (err) {
+      console.error(err);
+      setError(err instanceof Error ? err.message : "Failed to create token");
+      setStatusMessage(null);
+    } finally {
+      setLoading(false);
+    }
+  }, [editedImageBase64, experience]);
+
+  const handleMintNFT = useCallback(async () => {
+    if (!editedImageBase64) {
+      setError("Run an edit before minting.");
+      return;
+    }
+
+    setLoading(true);
+    setError(null);
+    setStatusMessage("Minting NFT with Lighthouse storage...");
+
+    try {
+      const response = await fetch('/api/mint-nft', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          imageBase64: `data:image/png;base64,${editedImageBase64}`,
+          name: `0G Image Studio NFT - ${selectedFile?.name || 'Edited Image'}`,
+          description: `AI-enhanced image created with 0G Image Studio. Experience: ${experience} XP`,
+          attributes: [
+            { trait_type: "Experience", value: experience },
+            { trait_type: "Level", value: experienceLevel },
+            { trait_type: "Persona", value: personaLabels[persona] },
+            { trait_type: "Instructions", value: instructions }
+          ]
+        }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || `Failed to mint NFT (${response.status})`);
+      }
+
+      const result = await response.json();
+
+      if (result.isDevelopment) {
+        setStatusMessage(`NFT minted successfully! (Development Mode) Image: ${result.imageUrl}, Metadata: ${result.metadataUrl}`);
+      } else {
+        setStatusMessage(`NFT minted successfully! Image: ${result.imageUrl}, Metadata: ${result.metadataUrl}`);
+      }
+
+      // Earn XP for minting
+      const xpEarned = 100;
+      setExperience((prev) => prev + xpEarned);
+
+    } catch (err) {
+      console.error(err);
+      setError(err instanceof Error ? err.message : "Failed to mint NFT");
+      setStatusMessage(null);
+    } finally {
+      setLoading(false);
+    }
+  }, [editedImageBase64, selectedFile?.name, experience, experienceLevel, persona, instructions]);
 
   const handleDownloadXmp = useCallback(() => {
     if (!xmpSidecar) return;
@@ -303,7 +405,7 @@ export default function Home() {
   };
 
   return (
-    <>
+    <div className="min-h-screen bg-[var(--background)] flex flex-col">
       <main className="mx-auto flex w-full max-w-6xl flex-col gap-12 px-6 py-12">
         <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -324,199 +426,205 @@ export default function Home() {
 
         <ExperienceTrack experience={experience} level={experienceLevel} />
 
-        <section className="grid grid-cols-1 gap-10 lg:grid-cols-5">
-          <div className="lg:col-span-2 space-y-6">
-            <div className="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--card)] p-6">
-              <p className="text-sm font-semibold uppercase tracking-[0.3em] text-[var(--muted-foreground)]">
-                Upload Image
-              </p>
-              <label className="mt-4 flex h-48 cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-[var(--border)] bg-[var(--card)] text-center text-sm text-[var(--muted-foreground)] transition hover:bg-[var(--muted)]">
-                <span className="px-4 text-[var(--foreground)]">{selectedFile ? selectedFile.name : "Drag & drop or click to upload"}</span>
-                <input
-                  type="file"
-                  accept="image/*,.arw,.cr2,.cr3,.nef,.rw2,.raf,.dng,.pef,.sr2,.orf"
-                  className="hidden"
-                  onChange={(event) => handleFileSelect(event.target.files?.[0] ?? null)}
-                />
-              </label>
-              {selectedFile && !supportedFileSelected && (
-                <p className="mt-3 text-xs text-[var(--muted-foreground)]">
-                  {`This format isn't supported. Try JPEG, PNG, WebP, or RAW (${RAW_EXTENSION_DISPLAY.join(", ")}).`}
-                </p>
-              )}
-              {selectedFile && supportedFileSelected && rawFileSelected && (
-                <p className="mt-3 text-xs text-[var(--muted-foreground)]">
-                  {previewUrl
-                    ? "Preview rendered via 0G RAW conversion pipeline."
-                    : "Preparing RAW preview via 0G pipeline..."}
-                </p>
-              )}
-            </div>
-
-            <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6">
-              <h2 className="mb-3 text-base font-semibold text-[var(--foreground)]">Persona</h2>
-              <div className="flex gap-3">
-                {(Object.keys(personaLabels) as Persona[]).map((key) => (
-                  <button
-                    key={key}
-                    className={`rounded-lg border px-3 py-2 text-sm font-medium transition ${persona === key
-                      ? "border-[var(--foreground)] bg-[var(--foreground)] text-[var(--background)]"
-                      : "border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)]"
-                      }`}
-                    onClick={() => setPersona(key)}
-                  >
-                    {personaLabels[key]}
-                  </button>
-                ))}
-              </div>
-              <p className="mt-3 text-sm text-[var(--muted-foreground)]">{personaDescriptions[persona]}</p>
-            </div>
+        {/* Tabs */}
+        <div className="border-b border-[var(--border)] mb-6">
+          <div className="flex space-x-8">
+            <button
+              className={`pb-2 font-medium ${activeTab === 'edit' ? 'text-primary border-b-2 border-primary' : 'text-muted-foreground'}`}
+              onClick={() => setActiveTab('edit')}
+            >
+              Edit Image
+            </button>
+            <button
+              className={`pb-2 font-medium ${activeTab === 'tokenize' ? 'text-primary border-b-2 border-primary' : 'text-muted-foreground'}`}
+              onClick={() => setActiveTab('tokenize')}
+              disabled={!editedImageBase64}
+            >
+              Create Token
+            </button>
           </div>
+        </div>
 
-          <div className="lg:col-span-3 space-y-6">
-            <div className="grid gap-6 lg:grid-cols-2">
-              <PreviewCard
-                title="Original"
-                imageSrc={previewUrl ?? normalizeToDataUrl(normalizedInput)}
-                fallbackText={selectedFile
-                  ? rawFileSelected
-                    ? "RAW preview unavailable in-browser, but edits are supported."
-                    : "Preview not available for this format"
-                  : "Upload an image to preview"}
-                badge={normalizedInput?.source ? `Source: ${normalizedInput.source}` : undefined}
-                onClick={() => {
-                  const src = previewUrl
-                    ? previewUrl
-                    : normalizedInput
-                      ? `data:${normalizedInput.mimeType};base64,${normalizedInput.base64}`
-                      : null;
-                  if (src) {
-                    setModalImage({ title: "Original", src, mimeType: normalizedInput?.mimeType });
-                  }
-                }}
-              />
-              <PreviewCard
-                title="Edited"
-                imageSrc={editedImageBase64 ? `data:image/png;base64,${editedImageBase64}` : null}
-                fallbackText="Run an edit to preview"
-                onClick={() => {
-                  if (editedImageBase64) {
-                    setModalImage({
-                      title: "Edited",
-                      src: `data:image/png;base64,${editedImageBase64}`,
-                      mimeType: "image/png",
-                    });
-                  }
-                }}
-              />
-            </div>
-
-            <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6">
-              <label className="block text-sm font-semibold uppercase tracking-[0.3em] text-[var(--muted-foreground)]">
-                Edit Instructions
-              </label>
-              <textarea
-                className="mt-4 w-full rounded-xl border border-[var(--border)] bg-[var(--card)] px-4 py-3 text-sm text-[var(--foreground)] shadow-sm focus:border-[var(--foreground)] focus:outline-none"
-                rows={5}
-                value={instructions}
-                onChange={(event) => setInstructions(event.target.value)}
-                placeholder="Describe your desired edits..."
-              />
-              <div className="mt-4 flex flex-wrap gap-3">
-                <button
-                  className="rounded-lg bg-[var(--foreground)] px-4 py-2 text-sm font-medium text-[var(--background)] transition hover:opacity-90"
-                  onClick={handleSubmit}
-                  disabled={loading || (selectedFile !== null && !supportedFileSelected)}
-                >
-                  {loading ? "Processing..." : "Run OpenAI Edit"}
-                </button>
-                <button
-                  className="rounded-lg border border-[var(--border)] px-4 py-2 text-sm font-medium text-[var(--foreground)] transition hover:bg-[var(--muted)]"
-                  onClick={handleDownloadXmp}
-                  disabled={!xmpSidecar}
-                >
-                  Download XMP
-                </button>
-                <button
-                  className="rounded-lg border border-[var(--border)] px-4 py-2 text-sm font-medium text-[var(--foreground)] transition hover:bg-[var(--muted)]"
-                  onClick={handleMintNFT}
-                  disabled={!editedImageBase64}
-                >
-                  Mint as INFT (soon)
-                </button>
+        {activeTab === 'edit' && (
+          <><section className="grid grid-cols-1 gap-10 lg:grid-cols-5">
+            <div className="lg:col-span-2 space-y-6">
+              <div className="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--card)] p-6">
+                <p className="text-sm font-semibold uppercase tracking-[0.3em] text-[var(--muted-foreground)]">
+                  Upload Image
+                </p>
+                <label className="mt-4 flex h-48 cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-[var(--border)] bg-[var(--card)] text-center text-sm text-[var(--muted-foreground)] transition hover:bg-[var(--muted)]">
+                  <span className="px-4 text-[var(--foreground)]">{selectedFile ? selectedFile.name : "Drag & drop or click to upload"}</span>
+                  <input
+                    type="file"
+                    accept="image/*,.arw,.cr2,.cr3,.nef,.rw2,.raf,.dng,.pef,.sr2,.orf"
+                    className="hidden"
+                    onChange={(event) => handleFileSelect(event.target.files?.[0] ?? null)} />
+                </label>
+                {selectedFile && !supportedFileSelected && (
+                  <p className="mt-3 text-xs text-[var(--muted-foreground)]">
+                    {`This format isn't supported. Try JPEG, PNG, WebP, or RAW (${RAW_EXTENSION_DISPLAY.join(", ")}).`}
+                  </p>
+                )}
+                {selectedFile && supportedFileSelected && rawFileSelected && (
+                  <p className="mt-3 text-xs text-[var(--muted-foreground)]">
+                    {previewUrl
+                      ? "Preview rendered via 0G RAW conversion pipeline."
+                      : "Preparing RAW preview via 0G pipeline..."}
+                  </p>
+                )}
               </div>
-              {statusMessage && (
-                <p className="mt-3 text-sm text-[var(--muted-foreground)]">{statusMessage}</p>
-              )}
-              {error && <p className="mt-3 text-sm text-red-500">{error}</p>}
-            </div>
 
-            {history.length > 0 && (
-              <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 text-sm">
-                <h2 className="mb-4 text-base font-semibold">Recent Sessions</h2>
-                <ul className="space-y-3">
-                  {history.map((item) => (
-                    <li key={item.id} className="flex flex-col gap-1 rounded-lg border border-[var(--border)] bg-[var(--card)] px-4 py-3">
-                      <div className="flex flex-wrap items-center gap-2 text-sm">
-                        <span className="font-medium">{item.name}</span>
-                        <span className="rounded-full bg-[var(--muted)] px-2 py-0.5 text-xs text-[var(--muted-foreground)]">
-                          {personaLabels[item.persona]}
-                        </span>
-                        <span className="text-xs text-[var(--muted-foreground)]">
-                          {new Date(item.timestamp).toLocaleString()}
-                        </span>
-                      </div>
-                      <p className="text-sm text-[var(--muted-foreground)]">{item.instructions}</p>
-                      <span className="text-xs font-semibold text-[var(--foreground)]">+{item.xpEarned} XP</span>
-                    </li>
+              <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6">
+                <h2 className="mb-3 text-base font-semibold text-[var(--foreground)]">Persona</h2>
+                <div className="flex gap-3">
+                  {(Object.keys(personaLabels) as Persona[]).map((key) => (
+                    <button
+                      key={key}
+                      className={`rounded-lg border px-3 py-2 text-sm font-medium transition ${persona === key
+                        ? "border-[var(--foreground)] bg-[var(--foreground)] text-[var(--background)]"
+                        : "border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)]"}`}
+                      onClick={() => setPersona(key)}
+                    >
+                      {personaLabels[key]}
+                    </button>
                   ))}
-                </ul>
+                </div>
+                <p className="mt-3 text-sm text-[var(--muted-foreground)]">{personaDescriptions[persona]}</p>
               </div>
-            )}
-          </div>
-        </section>
-
-        {/* Web3 Integration Section */}
-        <section className="space-y-8">
-          <div className="text-center">
-            <h2 className="text-2xl font-semibold mb-2">Web3 Integration</h2>
-            <p className="text-muted-foreground">Connect your wallet and interact with the blockchain</p>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            {/* Wallet Connection */}
-            <div className="space-y-4">
-              <h3 className="text-lg font-semibold">Wallet Connection</h3>
-              <WalletConnect />
             </div>
 
-            {/* Experience NFT */}
-            <div className="space-y-4">
-              <h3 className="text-lg font-semibold">Experience NFT</h3>
-              <ExperienceNFT />
+            <div className="lg:col-span-3 space-y-6">
+              <div className="grid gap-6 lg:grid-cols-2">
+                <PreviewCard
+                  title="Original"
+                  imageSrc={previewUrl ?? normalizeToDataUrl(normalizedInput)}
+                  fallbackText={selectedFile
+                    ? rawFileSelected
+                      ? "RAW preview unavailable in-browser, but edits are supported."
+                      : "Preview not available for this format"
+                    : "Upload an image to preview"}
+                  badge={normalizedInput?.source ? `Source: ${normalizedInput.source}` : undefined}
+                  onClick={() => {
+                    const src = previewUrl
+                      ? previewUrl
+                      : normalizedInput
+                        ? `data:${normalizedInput.mimeType};base64,${normalizedInput.base64}`
+                        : null;
+                    if (src) {
+                      setModalImage({ title: "Original", src, mimeType: normalizedInput?.mimeType });
+                    }
+                  }} />
+                <PreviewCard
+                  title="Edited"
+                  imageSrc={editedImageBase64 ? `data:image/png;base64,${editedImageBase64}` : null}
+                  fallbackText="Run an edit to preview"
+                  onClick={() => {
+                    if (editedImageBase64) {
+                      setModalImage({
+                        title: "Edited",
+                        src: `data:image/png;base64,${editedImageBase64}`,
+                        mimeType: "image/png",
+                      });
+                    }
+                  }} />
+              </div>
+
+              <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6">
+                <label className="block text-sm font-semibold uppercase tracking-[0.3em] text-[var(--muted-foreground)]">
+                  Edit Instructions
+                </label>
+                <textarea
+                  className="mt-4 w-full rounded-xl border border-[var(--border)] bg-[var(--card)] px-4 py-3 text-sm text-[var(--foreground)] shadow-sm focus:border-[var(--foreground)] focus:outline-none"
+                  rows={5}
+                  value={instructions}
+                  onChange={(event) => setInstructions(event.target.value)}
+                  placeholder="Describe your desired edits..." />
+                <div className="mt-4 flex flex-wrap gap-3">
+                  <button
+                    className="rounded-lg bg-[var(--foreground)] px-4 py-2 text-sm font-medium text-[var(--background)] transition hover:opacity-90"
+                    onClick={handleSubmit}
+                    disabled={loading || (selectedFile !== null && !supportedFileSelected)}
+                  >
+                    {loading ? "Processing..." : "Run OpenAI Edit"}
+                  </button>
+                  <button
+                    className="rounded-lg border border-[var(--border)] px-4 py-2 text-sm font-medium text-[var(--foreground)] transition hover:bg-[var(--muted)]"
+                    onClick={handleDownloadXmp}
+                    disabled={!xmpSidecar}
+                  >
+                    Download XMP
+                  </button>
+                  <button
+                    className="rounded-lg border border-[var(--border)] px-4 py-2 text-sm font-medium text-[var(--foreground)] transition hover:bg-[var(--muted)]"
+                    onClick={handleMintToken}
+                    disabled={!editedImageBase64}
+                  >
+                    Mint Token
+                  </button>
+                </div>
+                {statusMessage && (
+                  <p className="mt-3 text-sm text-[var(--muted-foreground)]">{statusMessage}</p>
+                )}
+                {error && <p className="mt-3 text-sm text-red-500">{error}</p>}
+              </div>
+
+              {history.length > 0 && (
+                <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 text-sm">
+                  <h2 className="mb-4 text-base font-semibold">Recent Sessions</h2>
+                  <ul className="space-y-3">
+                    {history.map((item) => (
+                      <li key={item.id} className="flex flex-col gap-1 rounded-lg border border-[var(--border)] bg-[var(--card)] px-4 py-3">
+                        <div className="flex flex-wrap items-center gap-2 text-sm">
+                          <span className="font-medium">{item.name}</span>
+                          <span className="rounded-full bg-[var(--muted)] px-2 py-0.5 text-xs text-[var(--muted-foreground)]">
+                            {personaLabels[item.persona]}
+                          </span>
+                          <span className="text-xs text-[var(--muted-foreground)]">
+                            {new Date(item.timestamp).toLocaleString()}
+                          </span>
+                        </div>
+                        <p className="text-sm text-[var(--muted-foreground)]">{item.instructions}</p>
+                        <span className="text-xs font-semibold text-[var(--foreground)]">+{item.xpEarned} XP</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
-          </div>
+          </section>
+          </>
+        )}
 
-          {/* Token Trading */}
-          <div className="space-y-4">
-            <h3 className="text-lg font-semibold">Trade Meme Token</h3>
-            <TokenMinting
-              imageUrl={editedImageBase64 ? `data:image/png;base64,${editedImageBase64}` : ''}
-              onTokenCreated={(tokenAddress) => {
-                console.log('Token created:', tokenAddress);
-              }}
-            />
-          </div>
+        {activeTab === 'tokenize' && editedImageBase64 && (
+          <section className="space-y-8">
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6">
+              <h2 className="text-xl font-semibold mb-4">Create Meme Token</h2>
+              <p className="text-muted-foreground mb-6">Generate a meme token based on your edited image using AI</p>
 
-          {/* Social Feed */}
-          <div className="space-y-4">
-            <h3 className="text-lg font-semibold">Social Feed</h3>
-            <SocialFeed />
-          </div>
-        </section>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <img
+                    src={`data:image/png;base64,${editedImageBase64}`}
+                    alt="Edited image"
+                    className="w-full h-auto rounded-lg mb-4"
+                  />
+                </div>
+                <div>
+                  <AITokenGenerator
+                    imageUrl={editedImageBase64 ? `data:image/png;base64,${editedImageBase64}` : ''}
+                    onTokenCreated={(tokenAddress) => {
+                      setCreatedTokenAddress(tokenAddress);
+                      setActiveTab('edit');
+                    }}
+                  />
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
       </main>
       {modalImage ? <Lightbox image={modalImage} onClose={() => setModalImage(null)} /> : null}
-    </>
+    </div>
   );
 }
 

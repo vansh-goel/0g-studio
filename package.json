@@ -9,6 +9,7 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@lighthouse-web3/sdk": "^0.4.3",
     "@nomicfoundation/hardhat-chai-matchers": "^2.1.0",
     "@openzeppelin/contracts": "^5.4.0",
     "@radix-ui/react-slot": "^1.2.3",

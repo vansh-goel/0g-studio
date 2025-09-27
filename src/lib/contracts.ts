@@ -1,4 +1,73 @@
 // Contract ABIs and configurations
+export const UNISWAP_V3_LIQUIDITY_ABI = [
+    {
+        "inputs": [
+            { "internalType": "uint256", "name": "amountDAI", "type": "uint256" },
+            { "internalType": "uint256", "name": "amountETH", "type": "uint256" }
+        ],
+        "name": "mintNewPosition",
+        "outputs": [
+            { "internalType": "uint256", "name": "tokenId", "type": "uint256" },
+            { "internalType": "uint128", "name": "liquidity", "type": "uint128" },
+            { "internalType": "uint256", "name": "amount0", "type": "uint256" },
+            { "internalType": "uint256", "name": "amount1", "type": "uint256" }
+        ],
+        "stateMutability": "payable",
+        "type": "function"
+    },
+    {
+        "inputs": [
+            { "internalType": "uint256", "name": "tokenId", "type": "uint256" }
+        ],
+        "name": "collectAllFees",
+        "outputs": [
+            { "internalType": "uint256", "name": "amount0", "type": "uint256" },
+            { "internalType": "uint256", "name": "amount1", "type": "uint256" }
+        ],
+        "stateMutability": "nonpayable",
+        "type": "function"
+    },
+    {
+        "inputs": [
+            { "internalType": "address", "name": "token", "type": "address" },
+            { "internalType": "uint256", "name": "amount", "type": "uint256" }
+        ],
+        "name": "approveToken",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+    }
+];
+
+export const MEME_TOKEN_FACTORY_ABI = [
+    {
+        "inputs": [
+            { "internalType": "string", "name": "name", "type": "string" },
+            { "internalType": "string", "name": "symbol", "type": "string" },
+            { "internalType": "string", "name": "description", "type": "string" },
+            { "internalType": "string", "name": "image", "type": "string" },
+            { "internalType": "string", "name": "twitter", "type": "string" },
+            { "internalType": "string", "name": "telegram", "type": "string" },
+            { "internalType": "string", "name": "website", "type": "string" }
+        ],
+        "name": "createToken",
+        "outputs": [
+            { "internalType": "address", "name": "tokenAddress", "type": "address" }
+        ],
+        "stateMutability": "nonpayable",
+        "type": "function"
+    },
+    {
+        "inputs": [],
+        "name": "getDeployedTokens",
+        "outputs": [
+            { "internalType": "address[]", "name": "", "type": "address[]" }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+    }
+];
+
 export const MEME_TOKEN_ABI = [
     {
         "inputs": [
@@ -708,7 +777,7 @@ export const EXPERIENCE_NFT_ABI = [
 ] as const;
 
 export const getContractAddresses = () => ({
-    memeToken: process.env.NEXT_PUBLIC_MEME_TOKEN_ADDRESS || '0xE8Df6CD4609E6FFBe4c32C3Fd30D118D2d36E0e9',
+    memeTokenFactory: process.env.NEXT_PUBLIC_MEME_TOKEN_FACTORY_ADDRESS || '', // Set this to your deployed factory address
     experienceNFT: process.env.NEXT_PUBLIC_EXPERIENCE_NFT_ADDRESS || '0xC1b7C84c3322A1b4AC10bb302adb35C6eEE2d024',
     uniswapV3Liquidity: process.env.NEXT_PUBLIC_UNISWAP_V3_LIQUIDITY_ADDRESS || '',
 });

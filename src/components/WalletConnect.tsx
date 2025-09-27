@@ -3,7 +3,11 @@
 import { useAccount, useConnect, useDisconnect } from 'wagmi';
 import { Button } from '@/components/ui/button';
 
-export function WalletConnect() {
+interface WalletConnectProps {
+    onConnect?: () => void;
+}
+
+export function WalletConnect({ onConnect }: WalletConnectProps) {
     const { address, isConnected } = useAccount();
     const { connect, connectors, isPending } = useConnect();
     const { disconnect } = useDisconnect();
@@ -28,7 +32,10 @@ export function WalletConnect() {
                     key={connector.uid}
                     variant="outline"
                     size="sm"
-                    onClick={() => connect({ connector })}
+                    onClick={() => {
+                        connect({ connector });
+                        onConnect?.();
+                    }}
                     disabled={isPending}
                 >
                     {connector.name}
