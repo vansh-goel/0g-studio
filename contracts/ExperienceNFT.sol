@@ -50,7 +50,7 @@ contract ExperienceNFT is ERC721, Ownable {
     constructor(
         uint256[] memory xpThresholds,
         string[] memory metadataURIs
-    ) ERC721("0G Creator Avatar", "0GAVATAR") {
+    ) ERC721("0G Creator Avatar", "0GAVATAR") Ownable(msg.sender) {
         require(
             xpThresholds.length > 0 &&
                 xpThresholds.length == metadataURIs.length,
@@ -93,7 +93,7 @@ contract ExperienceNFT is ERC721, Ownable {
         uint256 tokenId,
         uint256 amount
     ) external onlyManager {
-        require(_exists(tokenId), "unknown avatar");
+        require(_ownerOf(tokenId) != address(0), "unknown avatar");
         require(amount > 0, "amount zero");
 
         AvatarProgress storage progress = _progress[tokenId];
@@ -141,26 +141,26 @@ contract ExperienceNFT is ERC721, Ownable {
     function avatarProgress(
         uint256 tokenId
     ) external view returns (AvatarProgress memory) {
-        require(_exists(tokenId), "unknown avatar");
+        require(_ownerOf(tokenId) != address(0), "unknown avatar");
         return _progress[tokenId];
     }
 
     function tokenURI(
         uint256 tokenId
     ) public view override returns (string memory) {
-        require(_exists(tokenId), "unknown avatar");
+        require(_ownerOf(tokenId) != address(0), "unknown avatar");
         return _tokenURIs[tokenId];
     }
 
-    function _beforeTokenTransfer(
-        address from,
+    function _update(
         address to,
         uint256 tokenId,
-        uint256 batchSize
-    ) internal override {
-        super._beforeTokenTransfer(from, to, tokenId, batchSize);
+        address auth
+    ) internal override returns (address) {
+        address from = _ownerOf(tokenId);
         if (from != address(0) && to != address(0)) {
             revert("soulbound");
         }
+        return super._update(to, tokenId, auth);
     }
 }

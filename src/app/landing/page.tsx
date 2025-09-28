@@ -67,7 +67,7 @@ export default function LandingPage() {
                                 Transform your images into AI-enhanced masterpieces and launch them as meme tokens on the blockchain.
                             </p>
                         </div>
-                        
+
                         {/* Connect Wallet Button */}
                         <div className="py-8">
                             <div className="flex justify-center">
