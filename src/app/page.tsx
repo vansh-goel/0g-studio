@@ -376,8 +376,8 @@ export default function Home() {
                 },
                 body: JSON.stringify({
                     imageBase64: `data:image/png;base64,${editedImageBase64}`,
-                    name: `0G Image Studio NFT - ${selectedFile?.name || 'Edited Image'}`,
-                    description: `AI-enhanced image created with 0G Image Studio. Experience: ${experience} XP`,
+                    name: `0rbit NFT - ${selectedFile?.name || 'Edited Image'}`,
+                    description: `AI-enhanced image created with 0rbit. Experience: ${experience} XP`,
                     attributes: [
                         { trait_type: "Experience", value: experience },
                         { trait_type: "Level", value: experienceLevel },
@@ -439,7 +439,7 @@ export default function Home() {
             <main className="mx-auto flex w-full max-w-6xl flex-col gap-12 px-6 py-12">
                 <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                     <div>
-                        <h1 className="text-3xl font-semibold tracking-tight">0G Image Studio</h1>
+                        <h1 className="text-3xl font-semibold tracking-tight">0rbit</h1>
                         <p className="text-base text-[var(--muted-foreground)]">
                             Edit photos with affordable decentralized compute. Today we proxy through OpenAI while 0G testnet compute is offline.
                         </p>

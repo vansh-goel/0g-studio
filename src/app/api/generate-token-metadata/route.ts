@@ -1,9 +1,10 @@
 import { NextResponse } from 'next/server';
 import OpenAI from 'openai';
 
-// Initialize OpenAI client
+// Initialize OpenAI client with custom endpoint
 const openai = new OpenAI({
   apiKey: process.env.NEXT_PUBLIC_OPENAI_API_KEY || '',
+  baseURL: 'http://81.15.150.189:8900/v1',
 });
 
 export async function POST(request: Request) {
@@ -26,7 +27,7 @@ export async function POST(request: Request) {
       return NextResponse.json({
         name: "AI Generated Meme Token",
         symbol: "AIMEME",
-        description: "This token represents a unique AI-enhanced image created in 0G Image Studio.",
+        description: "This token represents a unique AI-enhanced image created in 0rbit.",
         twitter: "https://twitter.com/aimemetoken",
         telegram: "https://t.me/aimemetoken",
         website: "https://aimeme.example.com"
@@ -81,7 +82,7 @@ export async function POST(request: Request) {
       metadata = {
         name: "AI Generated Meme Token",
         symbol: "AIMEME",
-        description: "This token represents a unique AI-enhanced image created in 0G Image Studio.",
+        description: "This token represents a unique AI-enhanced image created in 0rbit.",
         twitter: "https://twitter.com/aimemetoken",
         telegram: "https://t.me/aimemetoken",
         website: "https://aimeme.example.com"
@@ -96,7 +97,7 @@ export async function POST(request: Request) {
     const fallbackMetadata = {
       name: "AI Generated Meme Token",
       symbol: "AIMEME",
-      description: "This token represents a unique AI-enhanced image created in 0G Image Studio.",
+      description: "This token represents a unique AI-enhanced image created in 0rbit.",
       twitter: "https://twitter.com/aimemetoken",
       telegram: "https://t.me/aimemetoken",
       website: "https://aimeme.example.com"

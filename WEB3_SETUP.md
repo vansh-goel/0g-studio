@@ -1,6 +1,6 @@
 # Web3 Integration Setup
 
-This document explains how to set up the Web3 integration for the 0G Image Studio.
+This document explains how to set up the Web3 integration for the 0rbit.
 
 ## Environment Variables
 

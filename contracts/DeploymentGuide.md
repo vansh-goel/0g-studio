@@ -1,6 +1,6 @@
 # Contract Deployment Guide
 
-This guide explains how to deploy all the contracts for the 0G Image Studio using Remix IDE.
+This guide explains how to deploy all the contracts for the 0rbit using Remix IDE.
 
 ## Contracts to Deploy
 
